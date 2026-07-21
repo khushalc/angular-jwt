@@ -27,6 +27,7 @@ import { MatTableModule } from '@angular/material/table';
 import { BaseComponent } from '../../../core/base/base.component';
 import { HasPermissionDirective } from '../../../core/directives/has-permission.directive';
 import { SnackbarService } from '../../../core/services/snackbar.service';
+import { AuthService } from '../../auth/auth.service';
 import { IRole, RolesService } from '../../roles/roles.service';
 import { IManagedUser, UsersService } from '../users.service';
 import { AssignRolesDialogComponent } from './assign-roles-dialog.component';
@@ -69,6 +70,7 @@ export class UsersListComponent
 {
   private readonly usersService = inject(UsersService);
   private readonly rolesService = inject(RolesService);
+  private readonly authService = inject(AuthService);
   private readonly dialog = inject(MatDialog);
   private readonly snack = inject(SnackbarService);
 
@@ -174,7 +176,19 @@ export class UsersListComponent
         .assignRoles(user.id!, selected)
         .pipe(this.untilDestroyed())
         .subscribe({
-          next: () => this.snack.success(`Roles updated for ${user.email}`),
+          next: () => {
+            this.snack.success(`Roles updated for ${user.email}`);
+            // If we just re-assigned OUR OWN roles, refresh our cached
+            // permission snapshot so the nav + gates reflect the change
+            // without a page reload. Cheap correctness call — if it wasn't
+            // us, the response is identical and no state changes.
+            if (this.authService.currentUser()?.id === user.id) {
+              this.authService
+                .fetchMe()
+                .pipe(this.untilDestroyed())
+                .subscribe({ error: () => undefined });
+            }
+          },
           error: (err) =>
             this.snack.error(
               err?.error?.message ?? 'Role assignment failed',

@@ -129,22 +129,37 @@ export class AuthService extends RestService<IUser> {
     try {
       const claims = jwtDecode<IJwtClaims>(tokens.accessToken);
       this._claims.set(claims);
-      this.authz.setFromServer(
-        claims.roles ?? [],
-        claims.permissions ?? [],
-      );
+      // Roles come from the JWT (small). Permissions do NOT — they were
+      // pulled out of the payload to keep the header short. handleAuthResult
+      // (login/register path) sets them from the response body; on other
+      // paths (refresh) permissions stay whatever was previously loaded
+      // and only get refreshed the next time fetchMe() runs.
     } catch {
       this._claims.set(null);
     }
   }
 
+  /**
+   * Constructor path. Two-stage:
+   *   1. AuthorizationService already hydrated from localStorage in its own
+   *      constructor, so *hasPermission etc. work on the first paint.
+   *   2. Fire fetchMe() async to refresh the snapshot from the server. If it
+   *      fails (token invalid / user deleted), log out.
+   */
   private hydrateFromStorage(): void {
     const token = this.getAccessToken();
     if (!token) return;
     try {
       const claims = jwtDecode<IJwtClaims>(token);
       this._claims.set(claims);
-      this.authz.initFromToken(token);
+      // Kick off a background refresh — we don't await it because the cached
+      // permissions are good enough for the initial render, and if the
+      // request fails the interceptor will handle 401 → logout.
+      this.fetchMe().subscribe({
+        error: () => {
+          /* interceptor / logout handles the flow */
+        },
+      });
     } catch {
       this.logout();
     }

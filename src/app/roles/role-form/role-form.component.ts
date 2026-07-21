@@ -15,6 +15,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { BaseComponent } from '../../../core/base/base.component';
 import { SnackbarService } from '../../../core/services/snackbar.service';
+import { AuthService } from '../../auth/auth.service';
 import { IPermissionRow, RolesService } from '../roles.service';
 
 interface PermissionRow {
@@ -60,6 +61,7 @@ export class RoleFormComponent extends BaseComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly snack = inject(SnackbarService);
+  private readonly authService = inject(AuthService);
 
   readonly loading = signal(false);
   readonly saving = signal(false);
@@ -209,6 +211,14 @@ export class RoleFormComponent extends BaseComponent implements OnInit {
       .subscribe({
         next: () => {
           this.snack.success('Role saved.');
+          // If the edited role is one the current user holds, their effective
+          // permission set just changed — pull the fresh snapshot from
+          // /auth/me so the UI (nav links, *hasPermission gates) reflects it
+          // without needing a full page reload.
+          this.authService
+            .fetchMe()
+            .pipe(this.untilDestroyed())
+            .subscribe({ error: () => undefined });
           void this.router.navigate(['/roles']);
         },
         error: (err) =>

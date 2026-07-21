@@ -29,11 +29,16 @@ export interface IMeResult {
   permissions: string[];
 }
 
+/**
+ * Signed JWT claims. Matches the backend IJwtPayload. Roles are here (small
+ * list); permissions are NOT — they can grow unbounded so they live in
+ * AuthorizationService (cached in localStorage) and are refreshed from
+ * /auth/me on login and on any role/permission mutation.
+ */
 export interface IJwtClaims {
   sub: number;
   email: string;
   roles?: string[];
-  permissions?: string[];
   iat?: number;
   exp?: number;
 }

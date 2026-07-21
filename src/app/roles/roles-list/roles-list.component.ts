@@ -9,6 +9,7 @@ import { MatTableModule } from '@angular/material/table';
 import { BaseComponent } from '../../../core/base/base.component';
 import { HasPermissionDirective } from '../../../core/directives/has-permission.directive';
 import { SnackbarService } from '../../../core/services/snackbar.service';
+import { AuthService } from '../../auth/auth.service';
 import { IRole, RolesService } from '../roles.service';
 
 @Component({
@@ -34,6 +35,7 @@ import { IRole, RolesService } from '../roles.service';
  */
 export class RolesListComponent extends BaseComponent implements OnInit {
   private readonly rolesService = inject(RolesService);
+  private readonly authService = inject(AuthService);
   private readonly snack = inject(SnackbarService);
 
   readonly loading = signal(true);
@@ -76,6 +78,12 @@ export class RolesListComponent extends BaseComponent implements OnInit {
       .subscribe({
         next: () => {
           this.snack.success(`Deleted "${role.roleName}"`);
+          // Delete is destructive to permission state — if the current user
+          // held the deleted role, they just lost those permissions.
+          this.authService
+            .fetchMe()
+            .pipe(this.untilDestroyed())
+            .subscribe({ error: () => undefined });
           this.load();
         },
         error: (err) =>

@@ -4,4 +4,5 @@ export const environment = {
   apiPrefix: '/api/v1',
   tokenKey: 'accessToken',
   refreshTokenKey: 'refreshToken',
+  authCacheKey: 'authorization',
 };
