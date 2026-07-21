@@ -2,6 +2,11 @@ import { Routes } from '@angular/router';
 import { authGuard, publicOnlyGuard } from '../core/guards/auth.guard';
 import { permissionGuard } from '../core/guards/permission.guard';
 
+/**
+ * Every guarded route lists every permission its component eventually needs
+ * (both for the initial GET and any button action inside it). Keeps the deny
+ * decision at the navigation boundary so no 403 API round-trip is required.
+ */
 export const routes: Routes = [
   {
     path: 'login',
@@ -40,7 +45,8 @@ export const routes: Routes = [
       {
         path: 'roles/add',
         canActivate: [permissionGuard],
-        data: { permission: 'roles.add' },
+        // add page also writes permissions rows.
+        data: { permissions: ['roles.add', 'permissions.edit'] },
         loadComponent: () =>
           import('./roles/role-form/role-form.component').then(
             (m) => m.RoleFormComponent,
@@ -49,7 +55,10 @@ export const routes: Routes = [
       {
         path: 'roles/:slug/edit',
         canActivate: [permissionGuard],
-        data: { permission: 'roles.edit' },
+        // edit page fetches role (view), updates it (edit), and rewrites permissions.
+        data: {
+          permissions: ['roles.view', 'roles.edit', 'permissions.edit'],
+        },
         loadComponent: () =>
           import('./roles/role-form/role-form.component').then(
             (m) => m.RoleFormComponent,
@@ -67,7 +76,8 @@ export const routes: Routes = [
       {
         path: 'users/:id/edit',
         canActivate: [permissionGuard],
-        data: { permission: 'users.edit' },
+        // edit page fetches the user first (view), then saves (edit).
+        data: { permissions: ['users.view', 'users.edit'] },
         loadComponent: () =>
           import('./users/user-form/user-form.component').then(
             (m) => m.UserFormComponent,

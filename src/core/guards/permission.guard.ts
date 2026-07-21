@@ -4,12 +4,22 @@ import { AuthorizationService } from '../services/authorization.service';
 import { SnackbarService } from '../services/snackbar.service';
 
 /**
- * Route guard that reads `data.permission` (single string) or
- * `data.permissions` (array — user must hold ALL) and blocks navigation with
- * a snackbar if the user lacks any. Chain after `authGuard`:
+ * Route guard that reads `data.permission` (single) or `data.permissions`
+ * (array — user must hold ALL) and blocks navigation when the user lacks any.
  *
- *   { path: 'roles', canActivate: [authGuard, permissionGuard],
- *     data: { permission: 'roles.list' }, ... }
+ * Deny behaviour:
+ *   - in-app navigation → cancel (return false). User stays on the page they
+ *     were viewing; Angular Router discards the pending nav. This is what
+ *     "user remains on the same page" means.
+ *   - cold-load (browser first paint, no previous route) → redirect to '/'
+ *     because returning false on the very first nav leaves the app blank.
+ *
+ * IMPORTANT: declare every permission a page needs — not just the primary one.
+ * `/users/:id/edit` needs both `users.edit` (to save) AND `users.view` (to
+ * fetch the initial record). Missing declarations = the guard passes and the
+ * page's own API call hits a 403 later. Combine with *hasPermission on every
+ * button that triggers a permissioned action so denied users never see the
+ * option in the first place.
  */
 export const permissionGuard: CanActivateFn = (route) => {
   const authz = inject(AuthorizationService);
@@ -28,5 +38,5 @@ export const permissionGuard: CanActivateFn = (route) => {
   if (missing.length === 0) return true;
 
   snack.error(`You lack permission: ${missing.join(', ')}`);
-  return router.createUrlTree(['/']);
+  return router.navigated ? false : router.createUrlTree(['/']);
 };
