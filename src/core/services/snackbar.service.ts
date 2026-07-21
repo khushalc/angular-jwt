@@ -1,6 +1,11 @@
 import { inject, Injectable } from '@angular/core';
 import { MatSnackBar, MatSnackBarConfig } from '@angular/material/snack-bar';
 
+/**
+ * App-wide notification helper. Centralising the MatSnackBar config here
+ * keeps success / error / info toasts visually consistent — components
+ * shouldn't touch MatSnackBar directly.
+ */
 @Injectable({ providedIn: 'root' })
 export class SnackbarService {
   private readonly snackBar = inject(MatSnackBar);

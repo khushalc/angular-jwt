@@ -1,5 +1,16 @@
 <mat-toolbar color="primary">
-  <span class="brand">angular-jwt</span>
+  <span class="brand" routerLink="/">angular-jwt</span>
+  <nav class="nav">
+    <a mat-button routerLink="/" [routerLinkActive]="'active'" [routerLinkActiveOptions]="{ exact: true }">
+      Home
+    </a>
+    <a *hasPermission="'users.list'" mat-button routerLink="/users" [routerLinkActive]="'active'">
+      Users
+    </a>
+    <a *hasPermission="'roles.list'" mat-button routerLink="/roles" [routerLinkActive]="'active'">
+      Roles
+    </a>
+  </nav>
   <span class="spacer"></span>
   @if (auth.currentUser(); as user) {
     <span class="user">{{ user.firstName }} {{ user.lastName }}</span>

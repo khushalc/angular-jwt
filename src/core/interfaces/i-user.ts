@@ -18,7 +18,15 @@ export interface ITokens {
 
 export interface IAuthResult {
   user: IUser;
+  roles: string[];
+  permissions: string[];
   tokens: ITokens;
+}
+
+export interface IMeResult {
+  user: IUser;
+  roles: string[];
+  permissions: string[];
 }
 
 export interface IJwtClaims {

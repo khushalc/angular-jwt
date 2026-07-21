@@ -4,20 +4,32 @@ import { Router } from '@angular/router';
 import { jwtDecode } from 'jwt-decode';
 import { Observable, tap } from 'rxjs';
 import { environment } from '../../environments/environment';
-import { RestService } from '../../core/services/rest.service';
+import { AuthorizationService } from '../../core/services/authorization.service';
 import { LocalStorageService } from '../../core/services/local-storage.service';
+import { RestService } from '../../core/services/rest.service';
 import {
   IAuthResult,
   IJwtClaims,
+  IMeResult,
   ITokens,
   IUser,
 } from '../../core/interfaces/i-user';
 import { IRestResponse } from '../../core/interfaces/i-base';
 
+/**
+ * Client-side auth state. Extends RestService<IUser> so it inherits the
+ * generic HTTP helpers (get/post/patch/…) with the resource URI set to
+ * "/api/v1/auth". Holds the current user + JWT claims in Angular signals so
+ * templates re-render automatically when login / refresh / logout happens.
+ *
+ * Roles + permissions are pushed to AuthorizationService on every state
+ * change so the *hasPermission directive and permissionGuard stay in sync.
+ */
 @Injectable({ providedIn: 'root' })
 export class AuthService extends RestService<IUser> {
   private readonly storage = inject(LocalStorageService);
   private readonly router = inject(Router);
+  private readonly authz = inject(AuthorizationService);
 
   private readonly _currentUser = signal<IUser | null>(null);
   private readonly _claims = signal<IJwtClaims | null>(null);
@@ -62,10 +74,16 @@ export class AuthService extends RestService<IUser> {
     );
   }
 
-  fetchMe(): Observable<IRestResponse<IUser>> {
-    return this.get<IUser>('me').pipe(
+  fetchMe(): Observable<IRestResponse<IMeResult>> {
+    return this.get<IMeResult>('me').pipe(
       tap((res) => {
-        if (res.data) this._currentUser.set(res.data);
+        if (res.data) {
+          this._currentUser.set(res.data.user);
+          this.authz.setFromServer(
+            res.data.roles ?? [],
+            res.data.permissions ?? [],
+          );
+        }
       }),
     );
   }
@@ -75,6 +93,7 @@ export class AuthService extends RestService<IUser> {
     this.storage.remove(environment.refreshTokenKey);
     this._currentUser.set(null);
     this._claims.set(null);
+    this.authz.clear();
     void this.router.navigate(['/login']);
   }
 
@@ -101,13 +120,19 @@ export class AuthService extends RestService<IUser> {
     if (!result) return;
     this.storeTokens(result.tokens);
     this._currentUser.set(result.user);
+    this.authz.setFromServer(result.roles ?? [], result.permissions ?? []);
   }
 
   private storeTokens(tokens: ITokens): void {
     this.storage.set(environment.tokenKey, tokens.accessToken);
     this.storage.set(environment.refreshTokenKey, tokens.refreshToken);
     try {
-      this._claims.set(jwtDecode<IJwtClaims>(tokens.accessToken));
+      const claims = jwtDecode<IJwtClaims>(tokens.accessToken);
+      this._claims.set(claims);
+      this.authz.setFromServer(
+        claims.roles ?? [],
+        claims.permissions ?? [],
+      );
     } catch {
       this._claims.set(null);
     }
@@ -117,7 +142,9 @@ export class AuthService extends RestService<IUser> {
     const token = this.getAccessToken();
     if (!token) return;
     try {
-      this._claims.set(jwtDecode<IJwtClaims>(token));
+      const claims = jwtDecode<IJwtClaims>(token);
+      this._claims.set(claims);
+      this.authz.initFromToken(token);
     } catch {
       this.logout();
     }
@@ -125,8 +152,11 @@ export class AuthService extends RestService<IUser> {
 }
 
 /**
- * Injected via HttpClient because AuthService.refresh() must NOT re-enter the interceptor
- * with an expired token. This is a pure HTTP helper used only by the interceptor.
+ * Bare HTTP client for /auth/refresh used ONLY by the interceptor. Using
+ * AuthService.refresh() inside the interceptor would create an infinite loop:
+ * the refresh request would re-enter the interceptor with the expired token,
+ * fail with 401, trigger another refresh, and so on. This class bypasses the
+ * interceptor by owning its own HttpClient call.
  */
 @Injectable({ providedIn: 'root' })
 export class RawAuthApi {

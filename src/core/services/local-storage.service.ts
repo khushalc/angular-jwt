@@ -1,5 +1,15 @@
 import { Injectable } from '@angular/core';
 
+/**
+ * Thin wrapper over window.localStorage. Two overloads:
+ *   - get<T>(): auto-JSON-parses; returns the raw string on parse failure.
+ *   - getString(): raw string, no parse — used for JWTs (which are strings
+ *     but happen to contain a JSON payload the caller may want to decode
+ *     separately).
+ *
+ * Living in a service instead of touching localStorage directly makes it
+ * trivial to swap for cookies / IndexedDB / an in-memory shim in tests.
+ */
 @Injectable({ providedIn: 'root' })
 export class LocalStorageService {
   get<T = unknown>(key: string): T | null {

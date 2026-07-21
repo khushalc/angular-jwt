@@ -1,0 +1,95 @@
+<mat-card>
+  <mat-card-header>
+    <mat-card-title>Users</mat-card-title>
+    <mat-card-subtitle>{{ totalCount() }} total</mat-card-subtitle>
+    <span class="spacer"></span>
+    <mat-form-field appearance="outline" class="search-field" subscriptSizing="dynamic">
+      <mat-label>Search</mat-label>
+      <input
+        matInput
+        [formControl]="searchCtrl"
+        placeholder="name, email, mobile"
+      />
+      <mat-icon matSuffix>search</mat-icon>
+    </mat-form-field>
+  </mat-card-header>
+  <mat-card-content>
+    <table
+      mat-table
+      [dataSource]="rows()"
+      matSort
+      matSortActive="createdOn"
+      matSortDirection="desc"
+    >
+      <ng-container matColumnDef="name">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header="firstName">
+          Name
+        </th>
+        <td mat-cell *matCellDef="let u">
+          {{ u.firstName }} {{ u.lastName }}
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="email">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Email</th>
+        <td mat-cell *matCellDef="let u">{{ u.email }}</td>
+      </ng-container>
+      <ng-container matColumnDef="mobile">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Mobile</th>
+        <td mat-cell *matCellDef="let u">{{ u.mobile || '—' }}</td>
+      </ng-container>
+      <ng-container matColumnDef="lastLoginAt">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Last login</th>
+        <td mat-cell *matCellDef="let u">
+          {{ u.lastLoginAt ? (u.lastLoginAt | date: 'short') : '—' }}
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef class="col-actions">Actions</th>
+        <td mat-cell *matCellDef="let u" class="col-actions">
+          <button
+            mat-icon-button
+            [matMenuTriggerFor]="menu"
+            matTooltip="Actions"
+          >
+            <mat-icon>more_vert</mat-icon>
+          </button>
+          <mat-menu #menu="matMenu">
+            <a
+              *hasPermission="'users.edit'"
+              mat-menu-item
+              [routerLink]="[u.id, 'edit']"
+            >
+              <mat-icon>edit</mat-icon>
+              <span>Edit user</span>
+            </a>
+            <button
+              *hasPermission="'users.edit'"
+              mat-menu-item
+              (click)="openAssign(u)"
+            >
+              <mat-icon>badge</mat-icon>
+              <span>Assign roles</span>
+            </button>
+          </mat-menu>
+        </td>
+      </ng-container>
+      <tr mat-header-row *matHeaderRowDef="columns"></tr>
+      <tr mat-row *matRowDef="let row; columns: columns"></tr>
+      <tr *matNoDataRow class="no-rows">
+        <td [attr.colspan]="columns.length">
+          @if (loading()) {
+            Loading…
+          } @else {
+            No users match your filter.
+          }
+        </td>
+      </tr>
+    </table>
+    <mat-paginator
+      [length]="totalCount()"
+      [pageSize]="pageSizeOptions[0]"
+      [pageSizeOptions]="pageSizeOptions"
+      showFirstLastButtons
+    />
+  </mat-card-content>
+</mat-card>

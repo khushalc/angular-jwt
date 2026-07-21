@@ -1,0 +1,48 @@
+.form-row {
+  display: flex;
+  gap: 16px;
+
+  mat-form-field {
+    flex: 1;
+  }
+}
+
+h3 {
+  margin: 24px 0 8px;
+}
+
+.hint {
+  opacity: 0.75;
+  margin: 0 0 12px;
+}
+
+.matrix {
+  width: 100%;
+  border-collapse: collapse;
+
+  th,
+  td {
+    padding: 8px;
+    text-align: center;
+    border-bottom: 1px solid var(--mat-sys-outline-variant);
+  }
+
+  th:first-child,
+  td:first-child {
+    text-align: left;
+  }
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+code {
+  background: var(--mat-sys-surface-container-highest);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 0.85em;
+}

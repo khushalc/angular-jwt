@@ -23,9 +23,21 @@ import { SnackbarService } from '../services/snackbar.service';
 
 const AUTH_FREE_PATHS = ['/auth/login', '/auth/register', '/auth/refresh'];
 
+// Module-level state so concurrent requests can coordinate a single refresh.
+// When the first 401 hits: isRefreshing flips true, refreshedToken$ resets to
+// null, one refresh call fires. Subsequent 401s see isRefreshing=true and
+// simply wait on refreshedToken$ instead of firing more refreshes.
 let isRefreshing = false;
 const refreshedToken$ = new BehaviorSubject<string | null>(null);
 
+/**
+ * Functional HTTP interceptor. Adds three behaviours to every outgoing call:
+ *   1. Attach `Authorization: Bearer <accessToken>` from localStorage
+ *      (skipped for /auth/login|register|refresh so they can go unauth'd).
+ *   2. On 401, try one silent refresh; if that fails, log the user out.
+ *      Concurrent 401s queue on a single refresh via refreshedToken$.
+ *   3. On 403, surface a snackbar — the user is logged in but lacks perms.
+ */
 export function httpRequestInterceptor(
   req: HttpRequest<unknown>,
   next: HttpHandlerFn,

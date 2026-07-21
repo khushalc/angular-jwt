@@ -1,0 +1,83 @@
+<mat-card>
+  @if (loading() || saving()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+  <mat-card-header>
+    <mat-card-title>{{ mode() === 'add' ? 'New role' : 'Edit role' }}</mat-card-title>
+    @if (mode() === 'edit') {
+      <mat-card-subtitle>slug: <code>{{ slug() }}</code></mat-card-subtitle>
+    }
+  </mat-card-header>
+  <mat-card-content>
+    <form [formGroup]="form" (ngSubmit)="submit()">
+      <div class="form-row">
+        <mat-form-field appearance="outline">
+          <mat-label>Role name</mat-label>
+          <input matInput formControlName="roleName" />
+          @if (form.controls.roleName.hasError('required')) {
+            <mat-error>Role name is required</mat-error>
+          }
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Description</mat-label>
+          <input matInput formControlName="roleDescription" />
+        </mat-form-field>
+      </div>
+
+      <mat-divider></mat-divider>
+      <h3>Permissions</h3>
+      <p class="hint">
+        Check any (item, action) pair the role should grant. Phase 2 treats
+        every checked pair as "yes" for own/subordinate/other.
+      </p>
+
+      <table class="matrix">
+        <thead>
+          <tr>
+            <th>Item</th>
+            @for (a of actions; track a) {
+              <th>{{ a }}</th>
+            }
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of items; track item) {
+            <tr>
+              <td><strong>{{ item }}</strong></td>
+              @for (action of actions; track action) {
+                <td>
+                  <mat-checkbox
+                    [checked]="matrix()[item][action]"
+                    (change)="toggle(item, action)"
+                  ></mat-checkbox>
+                </td>
+              }
+              <td>
+                <button
+                  type="button"
+                  mat-stroked-button
+                  (click)="toggleRow(item)"
+                >
+                  Toggle row
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+
+      <div class="actions">
+        <a mat-button routerLink="/roles">Cancel</a>
+        <button
+          mat-flat-button
+          color="primary"
+          type="submit"
+          [disabled]="form.invalid || saving()"
+        >
+          {{ mode() === 'add' ? 'Create role' : 'Save changes' }}
+        </button>
+      </div>
+    </form>
+  </mat-card-content>
+</mat-card>

@@ -23,7 +23,7 @@ export class HomeComponent extends BaseComponent implements OnInit {
       .fetchMe()
       .pipe(this.untilDestroyed())
       .subscribe({
-        next: (res) => this.me.set(res.data ?? null),
+        next: (res) => this.me.set(res.data?.user ?? null),
       });
   }
 }
