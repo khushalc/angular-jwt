@@ -1,0 +1,14 @@
+<mat-toolbar color="primary">
+  <span class="brand">angular-jwt</span>
+  <span class="spacer"></span>
+  @if (auth.currentUser(); as user) {
+    <span class="user">{{ user.firstName }} {{ user.lastName }}</span>
+  }
+  <button mat-button (click)="logout()">
+    <mat-icon>logout</mat-icon>
+    Logout
+  </button>
+</mat-toolbar>
+<main class="shell-main">
+  <router-outlet />
+</main>

@@ -1,0 +1,32 @@
+.auth-shell {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  padding: 24px;
+  background: var(--mat-sys-surface-container);
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 480px;
+
+  form {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 8px 0;
+  }
+
+  mat-form-field {
+    width: 100%;
+  }
+
+  .row {
+    display: flex;
+    gap: 12px;
+  }
+
+  button[type='submit'] {
+    align-self: flex-end;
+  }
+}

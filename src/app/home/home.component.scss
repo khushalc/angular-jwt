@@ -1,0 +1,30 @@
+.home-card {
+  max-width: 720px;
+}
+
+.user-facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 8px 16px;
+
+  dt {
+    font-weight: 600;
+    opacity: 0.75;
+  }
+
+  dd {
+    margin: 0;
+  }
+}
+
+.claims {
+  margin-top: 16px;
+
+  pre {
+    background: var(--mat-sys-surface-container-highest);
+    padding: 12px;
+    border-radius: 6px;
+    max-height: 280px;
+    overflow: auto;
+  }
+}

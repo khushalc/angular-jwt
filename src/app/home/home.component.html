@@ -1,0 +1,28 @@
+<mat-card class="home-card">
+  <mat-card-header>
+    <mat-card-title>You're signed in</mat-card-title>
+    <mat-card-subtitle>Protected page fetched via authenticated /auth/me</mat-card-subtitle>
+  </mat-card-header>
+  <mat-card-content>
+    @if (me(); as user) {
+      <dl class="user-facts">
+        <dt>Name</dt>
+        <dd>{{ user.firstName }} {{ user.lastName }}</dd>
+        <dt>Email</dt>
+        <dd>{{ user.email }}</dd>
+        @if (user.lastLoginAt) {
+          <dt>Last login</dt>
+          <dd>{{ user.lastLoginAt | date: 'medium' }}</dd>
+        }
+      </dl>
+    } @else {
+      <p>Loading profile…</p>
+    }
+    @if (claims(); as c) {
+      <details class="claims">
+        <summary>JWT claims</summary>
+        <pre>{{ c | json }}</pre>
+      </details>
+    }
+  </mat-card-content>
+</mat-card>
