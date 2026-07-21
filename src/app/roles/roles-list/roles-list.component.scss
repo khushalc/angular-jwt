@@ -1,12 +1,26 @@
-.spacer {
-  flex: 1 1 auto;
+.page-card {
+  border-radius: 16px;
 }
 
-mat-card-header {
+.page-header {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding-bottom: 12px;
+  padding-bottom: 16px;
+}
+
+.page-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  mat-icon {
+    color: var(--mat-sys-primary);
+  }
+}
+
+.spacer {
+  flex: 1 1 auto;
 }
 
 table {
@@ -18,4 +32,27 @@ code {
   padding: 2px 6px;
   border-radius: 4px;
   font-size: 0.85em;
+}
+
+.skeleton-stack {
+  display: flex;
+  flex-direction: column;
+  padding: 8px 0;
+}
+
+.skeleton-row {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 2fr 1fr 1.5fr 0.5fr;
+  gap: 16px;
+  align-items: center;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+}
+
+.skeleton-row:last-child {
+  border-bottom: none;
+}
+
+.skeleton-actions {
+  justify-self: end;
 }

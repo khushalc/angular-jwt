@@ -25,6 +25,7 @@ import {
 import { MatSort, MatSortModule, Sort } from '@angular/material/sort';
 import { MatTableModule } from '@angular/material/table';
 import { BaseComponent } from '../../../core/base/base.component';
+import { EmptyStateComponent } from '../../../core/components/empty-state.component';
 import { HasPermissionDirective } from '../../../core/directives/has-permission.directive';
 import { SnackbarService } from '../../../core/services/snackbar.service';
 import { AuthService } from '../../auth/auth.service';
@@ -59,6 +60,7 @@ import { AssignRolesDialogComponent } from './assign-roles-dialog.component';
     MatPaginatorModule,
     MatSortModule,
     MatTableModule,
+    EmptyStateComponent,
     HasPermissionDirective,
   ],
   templateUrl: './users-list.component.html',
@@ -91,6 +93,8 @@ export class UsersListComponent
   readonly columns = ['name', 'email', 'mobile', 'lastLoginAt', 'actions'];
   /** Page-size choices exposed to the paginator dropdown. First entry is the default. */
   readonly pageSizeOptions = [10, 25, 50, 100];
+  /** Array of nothing — just used to iterate a fixed number of skeleton rows in the template. */
+  readonly skeletonRows = Array.from({ length: 5 });
   /** Debounced search input. Wired below in ngAfterViewInit. */
   readonly searchCtrl = new FormControl<string>('', { nonNullable: true });
 

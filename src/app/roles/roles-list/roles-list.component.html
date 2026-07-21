@@ -1,6 +1,9 @@
-<mat-card>
-  <mat-card-header>
-    <mat-card-title>Roles</mat-card-title>
+<mat-card class="page-card">
+  <mat-card-header class="page-header">
+    <mat-card-title class="page-title">
+      <mat-icon>shield_person</mat-icon>
+      <span>Roles</span>
+    </mat-card-title>
     <mat-card-subtitle>{{ rows().length }} total</mat-card-subtitle>
     <span class="spacer"></span>
     <a
@@ -14,10 +17,37 @@
     </a>
   </mat-card-header>
   <mat-card-content>
-    @if (loading()) {
-      <p>Loading…</p>
+    @if (loading() && rows().length === 0) {
+      <div class="skeleton-stack">
+        @for (_ of skeletonRows; track $index) {
+          <div class="skeleton-row">
+            <span class="skeleton skeleton--md"></span>
+            <span class="skeleton skeleton--sm"></span>
+            <span class="skeleton skeleton--lg"></span>
+            <span class="skeleton skeleton--pill"></span>
+            <span class="skeleton skeleton--md"></span>
+            <span class="skeleton skeleton--sm skeleton-actions"></span>
+          </div>
+        }
+      </div>
     } @else if (rows().length === 0) {
-      <p>No roles yet.</p>
+      <app-empty-state
+        icon="shield_off"
+        title="No roles yet"
+        subtitle="Create your first role to start granting permissions."
+      >
+        <ng-template>
+          <a
+            *hasPermission="'roles.add'"
+            mat-flat-button
+            color="primary"
+            routerLink="add"
+          >
+            <mat-icon>add</mat-icon>
+            Create role
+          </a>
+        </ng-template>
+      </app-empty-state>
     } @else {
       <table mat-table [dataSource]="rows()">
         <ng-container matColumnDef="roleName">

@@ -1,27 +1,111 @@
 .auth-shell {
+  position: relative;
   display: grid;
   place-items: center;
   min-height: 100vh;
   padding: 24px;
-  background: var(--mat-sys-surface-container);
+  background: var(--mat-sys-surface);
+  overflow: hidden;
+}
+
+/*
+  Subtle radial "glow" background so the login page doesn't feel like a flat
+  form on a grey square. Uses the theme's primary/tertiary colors so it
+  automatically adapts to light + dark.
+*/
+.auth-bg {
+  position: absolute;
+  inset: -20% -20% auto -20%;
+  height: 60%;
+  background:
+    radial-gradient(circle at 30% 30%, color-mix(in srgb, var(--mat-sys-primary) 18%, transparent), transparent 55%),
+    radial-gradient(circle at 70% 40%, color-mix(in srgb, var(--mat-sys-tertiary) 15%, transparent), transparent 60%);
+  filter: blur(40px);
+  z-index: 0;
+  pointer-events: none;
 }
 
 .auth-card {
+  position: relative;
+  z-index: 1;
   width: 100%;
-  max-width: 420px;
+  max-width: 440px;
+  padding: 24px;
+  border-radius: 20px;
+  box-shadow: 0 24px 60px -30px color-mix(in srgb, var(--mat-sys-shadow) 60%, transparent);
+}
 
-  form {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    padding: 8px 0;
-  }
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 24px;
+}
 
-  mat-form-field {
-    width: 100%;
-  }
+.brand-mark {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--mat-sys-primary) 18%, transparent);
+  color: var(--mat-sys-primary);
 
-  button[type='submit'] {
-    align-self: flex-end;
+  mat-icon {
+    font-size: 24px;
+    width: 24px;
+    height: 24px;
   }
+}
+
+.brand-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+}
+
+.brand-sub {
+  margin: 0;
+  opacity: 0.7;
+  font-size: 12px;
+}
+
+.card-heading {
+  padding: 0 !important;
+  margin-bottom: 16px;
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+mat-form-field {
+  width: 100%;
+}
+
+.submit-btn {
+  margin-top: 8px;
+  height: 44px;
+  border-radius: 10px;
+  font-weight: 500;
+
+  mat-icon {
+    margin-right: 4px;
+  }
+}
+
+.card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 12px 0 0;
+}
+
+.muted {
+  opacity: 0.7;
+  font-size: 14px;
 }

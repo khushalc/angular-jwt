@@ -1,1 +1,71 @@
-/* You can add global styles to this file, and also import other style files */
+/* -----------------------------------------------------------------------------
+ * Global styles. Kept minimal — Material 3 tokens (via material-theme.scss)
+ * handle most surfaces/colors. This file adds:
+ *   - snackbar variants (success/error/info) with tonal backgrounds
+ *   - a shared skeleton-loader utility
+ *   - accessible focus-visible rings on interactive elements
+ *   - a couple of scrollbar tweaks
+ * -------------------------------------------------------------------------- */
+
+/* Snackbar variants -------------------------------------------------------- */
+.snackbar-success .mdc-snackbar__surface {
+  background: color-mix(in srgb, var(--mat-sys-tertiary) 22%, var(--mat-sys-surface-container));
+  color: var(--mat-sys-on-surface);
+  border: 1px solid color-mix(in srgb, var(--mat-sys-tertiary) 40%, transparent);
+}
+
+.snackbar-error .mdc-snackbar__surface {
+  background: color-mix(in srgb, var(--mat-sys-error) 22%, var(--mat-sys-surface-container));
+  color: var(--mat-sys-on-surface);
+  border: 1px solid color-mix(in srgb, var(--mat-sys-error) 45%, transparent);
+}
+
+.snackbar-info .mdc-snackbar__surface {
+  background: var(--mat-sys-surface-container-high);
+  color: var(--mat-sys-on-surface);
+  border: 1px solid var(--mat-sys-outline-variant);
+}
+
+/* Skeleton loader ---------------------------------------------------------- */
+@keyframes skeleton-shimmer {
+  0%   { background-position: -400px 0; }
+  100% { background-position: 400px 0; }
+}
+
+.skeleton {
+  display: inline-block;
+  height: 16px;
+  border-radius: 6px;
+  background: linear-gradient(
+    90deg,
+    var(--mat-sys-surface-container) 0%,
+    var(--mat-sys-surface-container-high) 50%,
+    var(--mat-sys-surface-container) 100%
+  );
+  background-size: 800px 100%;
+  animation: skeleton-shimmer 1.4s infinite linear;
+}
+
+.skeleton--sm  { height: 12px; width: 80px; }
+.skeleton--md  { height: 16px; width: 160px; }
+.skeleton--lg  { height: 20px; width: 240px; }
+.skeleton--xl  { height: 28px; width: 320px; }
+.skeleton--pill { height: 24px; width: 72px; border-radius: 999px; }
+.skeleton--block { display: block; height: 40px; width: 100%; border-radius: 8px; }
+
+/* Focus-visible: consistent, accessible ring across interactive elements. */
+:where(button, a, [role='button'], input, select, textarea):focus-visible {
+  outline: 2px solid var(--mat-sys-primary);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* Scrollbar polish (webkit) */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--mat-sys-on-surface) 20%, transparent);
+  border-radius: 8px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--mat-sys-on-surface) 35%, transparent);
+}

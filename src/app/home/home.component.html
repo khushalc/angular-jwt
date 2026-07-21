@@ -1,28 +1,135 @@
-<mat-card class="home-card">
-  <mat-card-header>
-    <mat-card-title>You're signed in</mat-card-title>
-    <mat-card-subtitle>Protected page fetched via authenticated /auth/me</mat-card-subtitle>
-  </mat-card-header>
-  <mat-card-content>
+<div class="home-grid">
+  <!-- Profile hero card ------------------------------------------------- -->
+  <mat-card class="profile-card">
     @if (me(); as user) {
-      <dl class="user-facts">
-        <dt>Name</dt>
-        <dd>{{ user.firstName }} {{ user.lastName }}</dd>
-        <dt>Email</dt>
-        <dd>{{ user.email }}</dd>
-        @if (user.lastLoginAt) {
-          <dt>Last login</dt>
-          <dd>{{ user.lastLoginAt | date: 'medium' }}</dd>
-        }
-      </dl>
+      <div class="profile-header">
+        <div class="profile-avatar">
+          {{ (user.firstName?.charAt(0) ?? '') + (user.lastName?.charAt(0) ?? '') | uppercase }}
+        </div>
+        <div class="profile-id">
+          <div class="profile-name">{{ user.firstName }} {{ user.lastName }}</div>
+          <div class="profile-email">
+            <mat-icon>alternate_email</mat-icon>
+            {{ user.email }}
+          </div>
+          @if (user.mobile) {
+            <div class="profile-email">
+              <mat-icon>call</mat-icon>
+              {{ user.mobile }}
+            </div>
+          }
+          @if (user.lastLoginAt) {
+            <div class="profile-email">
+              <mat-icon>schedule</mat-icon>
+              Last login {{ user.lastLoginAt | date: 'medium' }}
+            </div>
+          }
+        </div>
+      </div>
     } @else {
-      <p>Loading profile…</p>
+      <div class="profile-header">
+        <div class="profile-avatar skeleton skeleton--pill" style="width: 56px; height: 56px; border-radius: 50%;"></div>
+        <div class="profile-id">
+          <span class="skeleton skeleton--lg" style="display: block; margin-bottom: 8px;"></span>
+          <span class="skeleton skeleton--md" style="display: block;"></span>
+        </div>
+      </div>
     }
-    @if (claims(); as c) {
-      <details class="claims">
-        <summary>JWT claims</summary>
-        <pre>{{ c | json }}</pre>
-      </details>
-    }
-  </mat-card-content>
-</mat-card>
+  </mat-card>
+
+  <!-- Stats row ---------------------------------------------------------- -->
+  <mat-card class="stat-card">
+    <mat-icon class="stat-icon">shield_person</mat-icon>
+    <div class="stat-value">{{ roles().length }}</div>
+    <div class="stat-label">Assigned roles</div>
+  </mat-card>
+
+  <mat-card class="stat-card">
+    <mat-icon class="stat-icon">verified_user</mat-icon>
+    <div class="stat-value">
+      @if (isSuper()) {
+        ∞
+      } @else {
+        {{ permissionCount() }}
+      }
+    </div>
+    <div class="stat-label">
+      @if (isSuper()) {
+        Superadmin — full access
+      } @else {
+        Effective permissions
+      }
+    </div>
+  </mat-card>
+
+  <!-- Roles card --------------------------------------------------------- -->
+  <mat-card class="wide-card">
+    <mat-card-header>
+      <mat-card-title class="title-row">
+        <mat-icon>badge</mat-icon>
+        Roles
+      </mat-card-title>
+      <mat-card-subtitle>
+        {{ roles().length === 0 ? 'None assigned' : (roles().length + ' role' + (roles().length === 1 ? '' : 's')) }}
+      </mat-card-subtitle>
+    </mat-card-header>
+    <mat-card-content>
+      @if (roles().length === 0) {
+        <p class="muted">Ask an admin to assign a role.</p>
+      } @else {
+        <mat-chip-set>
+          @for (role of roles(); track role) {
+            <mat-chip highlighted>{{ role }}</mat-chip>
+          }
+        </mat-chip-set>
+      }
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Permissions card --------------------------------------------------- -->
+  <mat-card class="wide-card">
+    <mat-card-header>
+      <mat-card-title class="title-row">
+        <mat-icon>vpn_key</mat-icon>
+        Permissions
+      </mat-card-title>
+      <mat-card-subtitle>
+        @if (isSuper()) {
+          Wildcard — matches every route
+        } @else {
+          {{ permissionCount() }} explicit
+        }
+      </mat-card-subtitle>
+    </mat-card-header>
+    <mat-card-content>
+      @if (permissionCount() === 0) {
+        <p class="muted">No permissions. Your account can log in but can't reach any admin surface yet.</p>
+      } @else {
+        <div class="perm-grid">
+          @for (perm of permissions(); track perm) {
+            <code class="perm-chip">{{ perm }}</code>
+          }
+        </div>
+      }
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Debug: raw JWT claims --------------------------------------------- -->
+  <mat-card class="wide-card">
+    <mat-card-header>
+      <mat-card-title class="title-row">
+        <mat-icon>code</mat-icon>
+        JWT claims
+      </mat-card-title>
+      <mat-card-subtitle>Signed payload. No permissions in here on purpose.</mat-card-subtitle>
+    </mat-card-header>
+    <mat-card-content>
+      @if (claims(); as c) {
+        <details>
+          <summary>Show raw payload</summary>
+          <pre class="jwt-pre">{{ c | json }}</pre>
+        </details>
+      }
+    </mat-card-content>
+  </mat-card>
+</div>

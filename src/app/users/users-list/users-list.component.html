@@ -1,9 +1,16 @@
-<mat-card>
-  <mat-card-header>
-    <mat-card-title>Users</mat-card-title>
+<mat-card class="page-card">
+  <mat-card-header class="page-header">
+    <mat-card-title class="page-title">
+      <mat-icon>groups</mat-icon>
+      <span>Users</span>
+    </mat-card-title>
     <mat-card-subtitle>{{ totalCount() }} total</mat-card-subtitle>
     <span class="spacer"></span>
-    <mat-form-field appearance="outline" class="search-field" subscriptSizing="dynamic">
+    <mat-form-field
+      appearance="outline"
+      class="search-field"
+      subscriptSizing="dynamic"
+    >
       <mat-label>Search</mat-label>
       <input
         matInput
@@ -81,12 +88,32 @@
       </ng-container>
       <tr mat-header-row *matHeaderRowDef="columns"></tr>
       <tr mat-row *matRowDef="let row; columns: columns"></tr>
+      <!--
+        Custom no-data row: skeleton rows while loading, EmptyState when done.
+        Angular Material's MatTable renders this when `dataSource` is empty.
+      -->
       <tr *matNoDataRow class="no-rows">
-        <td [attr.colspan]="columns.length">
+        <td [attr.colspan]="columns.length" class="no-rows-cell">
           @if (loading()) {
-            Loading…
+            <div class="skeleton-stack">
+              @for (_ of skeletonRows; track $index) {
+                <div class="skeleton-row">
+                  <span class="skeleton skeleton--md"></span>
+                  <span class="skeleton skeleton--lg"></span>
+                  <span class="skeleton skeleton--sm"></span>
+                  <span class="skeleton skeleton--md"></span>
+                  <span class="skeleton skeleton--sm skeleton-actions"></span>
+                </div>
+              }
+            </div>
           } @else {
-            No users match your filter.
+            <app-empty-state
+              icon="group_off"
+              title="No users match"
+              [subtitle]="searchCtrl.value
+                ? 'Try clearing the search or a broader term.'
+                : 'Register the first user to get started.'"
+            />
           }
         </td>
       </tr>

@@ -1,30 +1,198 @@
+/* Sticky toolbar so the nav is always in reach while scrolling. */
+.toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  gap: 12px;
+  padding: 8px 20px;
+  background: var(--mat-sys-surface-container);
+  color: var(--mat-sys-on-surface);
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+  backdrop-filter: saturate(140%) blur(4px);
+}
+
 .spacer {
   flex: 1 1 auto;
 }
 
+/* Brand -------------------------------------------------------------------- */
 .brand {
-  font-weight: 600;
-  letter-spacing: 0.5px;
-  cursor: pointer;
-  margin-right: 16px;
-}
-
-.nav {
   display: flex;
-  gap: 4px;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: inherit;
+  padding: 6px 10px;
+  border-radius: 10px;
 
-  a.active {
-    background: rgba(255, 255, 255, 0.12);
+  &:hover {
+    background: var(--mat-sys-surface-container-high);
   }
 }
 
-.user {
-  margin-right: 12px;
-  opacity: 0.85;
+.brand-mark {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--mat-sys-primary) 18%, transparent);
+  color: var(--mat-sys-primary);
+
+  mat-icon {
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+  }
 }
 
+.brand-text {
+  font-weight: 600;
+  letter-spacing: 0.3px;
+}
+
+/* Nav links ---------------------------------------------------------------- */
+.nav {
+  display: flex;
+  gap: 4px;
+  margin-left: 12px;
+}
+
+.nav-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 8px;
+  text-decoration: none;
+  color: var(--mat-sys-on-surface-variant);
+  font-size: 14px;
+  font-weight: 500;
+  transition: color 120ms ease, background 120ms ease;
+
+  mat-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+  }
+
+  &:hover {
+    color: var(--mat-sys-on-surface);
+    background: var(--mat-sys-surface-container-high);
+  }
+
+  &.active {
+    color: var(--mat-sys-primary);
+  }
+
+  /* Underline indicator for the active route — cleaner than a bg fill. */
+  &.active::after {
+    content: '';
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    bottom: -6px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--mat-sys-primary);
+  }
+}
+
+/* User chip on the right --------------------------------------------------- */
+.user-chip {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 10px;
+  height: 40px !important;
+  padding: 4px 12px !important;
+  border-radius: 20px !important;
+}
+
+.avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--mat-sys-primary);
+  color: var(--mat-sys-on-primary);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.chip-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.2;
+}
+
+.chip-name {
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.chip-role {
+  font-size: 11px;
+  opacity: 0.7;
+  font-family: ui-monospace, SF Mono, monospace;
+}
+
+.chip-caret {
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+  opacity: 0.7;
+}
+
+/* Account menu header ------------------------------------------------------ */
+.menu-header {
+  padding: 14px 16px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 220px;
+  outline: none;
+}
+
+.menu-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--mat-sys-primary);
+  color: var(--mat-sys-on-primary);
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.menu-name {
+  font-weight: 500;
+}
+
+.menu-email {
+  font-size: 12px;
+  opacity: 0.7;
+}
+
+/* Page container ----------------------------------------------------------- */
 .shell-main {
   padding: 24px;
   max-width: 1400px;
   margin: 0 auto;
+}
+
+/* Hide the chip text on narrow viewports to save room. */
+@media (max-width: 640px) {
+  .chip-meta {
+    display: none;
+  }
+  .nav-link span {
+    display: none;
+  }
 }
