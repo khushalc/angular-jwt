@@ -32,6 +32,16 @@ import { IRole, RolesService } from '../../roles/roles.service';
 import { IManagedUser, UsersService } from '../users.service';
 import { AssignRolesDialogComponent } from './assign-roles-dialog.component';
 
+/**
+ * Server-paginated users table with search + sort + per-row action menu.
+ * All three inputs (paginator page event, sort change, debounced search) are
+ * merged into a single stream that triggers a single load() call, so we never
+ * fire two overlapping requests when the user changes multiple things quickly.
+ *
+ * Role display was deliberately removed from the row layout — a user with N
+ * roles would either explode the column width or need truncation. Instead the
+ * "Assign roles" action opens a dialog that fetches + shows the current set.
+ */
 @Component({
   selector: 'app-users-list',
   standalone: true,
@@ -54,44 +64,58 @@ import { AssignRolesDialogComponent } from './assign-roles-dialog.component';
   templateUrl: './users-list.component.html',
   styleUrl: './users-list.component.scss',
 })
-/**
- * Server-paginated users table with search + sort + per-row action menu.
- * All three inputs (paginator page event, sort change, debounced search) are
- * merged into a single stream that triggers a single load() call, so we never
- * fire two overlapping requests when the user changes multiple things quickly.
- *
- * Role display was deliberately removed from the row layout — a user with N
- * roles would either explode the column width or need truncation. Instead the
- * "Assign roles" action opens a dialog that fetches + shows the current set.
- */
 export class UsersListComponent
   extends BaseComponent
   implements OnInit, AfterViewInit
 {
+  /** HTTP client for /users. Supplies listAll, listRoles, assignRoles. */
   private readonly usersService = inject(UsersService);
+  /** HTTP client for /roles — only used to populate the assign-roles dialog. */
   private readonly rolesService = inject(RolesService);
+  /** Needed to detect whether the mutated user is the current user (→ refresh perms). */
   private readonly authService = inject(AuthService);
+  /** MatDialog factory — opens the AssignRolesDialogComponent. */
   private readonly dialog = inject(MatDialog);
+  /** Toast helper for all error paths + assign-success confirmation. */
   private readonly snack = inject(SnackbarService);
 
+  /** True while a listAll() is in flight. Shown as "Loading…" in the no-data row. */
   readonly loading = signal(false);
+  /** Current page of rows (server-paginated — never the full user set). */
   readonly rows = signal<IManagedUser[]>([]);
+  /** Server-reported total row count. Drives MatPaginator's `length`. */
   readonly totalCount = signal(0);
+  /** All roles in the system — fetched once at init for the assign-roles dialog. */
   readonly roles = signal<IRole[]>([]);
+  /** Order of columns in the table. `actions` is the last one and is right-aligned. */
   readonly columns = ['name', 'email', 'mobile', 'lastLoginAt', 'actions'];
+  /** Page-size choices exposed to the paginator dropdown. First entry is the default. */
   readonly pageSizeOptions = [10, 25, 50, 100];
+  /** Debounced search input. Wired below in ngAfterViewInit. */
   readonly searchCtrl = new FormControl<string>('', { nonNullable: true });
 
+  /** Grabs the <mat-paginator> instance so we can read pageIndex/pageSize on fetch. */
   @ViewChild(MatPaginator) paginator!: MatPaginator;
+  /** Grabs the matSort directive from the table header so we can read active + direction. */
   @ViewChild(MatSort) sort!: MatSort;
 
+  /** Fetch the role catalog for the assign-roles dialog. Users load is deferred to ngAfterViewInit. */
   ngOnInit(): void {
     this.loadRoles();
   }
 
+  /**
+   * View-init lifecycle. The paginator + sort refs only exist here, so this is
+   * where we can safely wire them into the fetch stream.
+   *
+   * Fetch stream: page-change ∪ sort-change ∪ debounced-search → load().
+   * - `startWith(null)` fires the initial load without needing a separate call.
+   * - `sortChange` resets pageIndex so a new sort always shows page 1.
+   * - `debounceTime(300)` waits for the user to stop typing before searching.
+   * - `distinctUntilChanged` skips redundant fetches when the debounced value
+   *   equals the last one.
+   */
   ngAfterViewInit(): void {
-    // Reset page on sort change or new search — merge all three streams so a
-    // single subscription fires the fetch.
     this.sort.sortChange.subscribe(() => (this.paginator.pageIndex = 0));
 
     merge(
@@ -106,6 +130,15 @@ export class UsersListComponent
       .subscribe(() => this.load());
   }
 
+  /**
+   * GET /users with the current paginator + sort + search state. Rebuilds
+   * `rows` and `totalCount` — MatPaginator uses totalCount to compute the
+   * last page number and show the "1–10 of 42" indicator.
+   *
+   * Uses optional chaining on `paginator` and `sort` for the very first call
+   * (fires via `startWith(null)` before Angular has finished projecting the
+   * refs). Defaults match what the template renders on first paint.
+   */
   load(): void {
     this.loading.set(true);
     this.usersService
@@ -130,6 +163,7 @@ export class UsersListComponent
       });
   }
 
+  /** GET /roles once at init so the assign-roles dialog can render every option. */
   private loadRoles(): void {
     this.rolesService
       .listAll()
@@ -143,15 +177,18 @@ export class UsersListComponent
       });
   }
 
-  onPage(_: PageEvent): void {
-    // Reserved: subscription above already handles the page event; kept as an
-    // explicit hook if callers want to react on the template side.
-  }
+  /** Reserved: template-side page hook. The merge() above already reacts. */
+  onPage(_: PageEvent): void {}
 
-  onSort(_: Sort): void {
-    // Same — see above.
-  }
+  /** Reserved: template-side sort hook. The merge() above already reacts. */
+  onSort(_: Sort): void {}
 
+  /**
+   * Click handler for the "Assign roles" menu item. Fetches the user's
+   * current role slugs *now* (not at list-load time) so the dialog always
+   * shows the up-to-date assignment set — matters when perms changed since
+   * the page loaded.
+   */
   openAssign(user: IManagedUser): void {
     this.usersService
       .listRoles(user.id!)
@@ -165,6 +202,14 @@ export class UsersListComponent
       });
   }
 
+  /**
+   * Opens the assignment dialog and, on close-with-selection, PUTs the new
+   * role set. If the caller edited THEIR OWN user, we also refresh
+   * AuthorizationService via fetchMe() so nav links + gates react to the
+   * change without a page reload. When editing someone else, their perms
+   * change on the server but our local snapshot is unaffected — no refresh
+   * needed.
+   */
   private showAssignDialog(user: IManagedUser, currentSlugs: string[]): void {
     const ref = this.dialog.open(AssignRolesDialogComponent, {
       data: { user, roles: this.roles(), selected: currentSlugs },
@@ -178,10 +223,6 @@ export class UsersListComponent
         .subscribe({
           next: () => {
             this.snack.success(`Roles updated for ${user.email}`);
-            // If we just re-assigned OUR OWN roles, refresh our cached
-            // permission snapshot so the nav + gates reflect the change
-            // without a page reload. Cheap correctness call — if it wasn't
-            // us, the response is identical and no state changes.
             if (this.authService.currentUser()?.id === user.id) {
               this.authService
                 .fetchMe()
