@@ -1,0 +1,63 @@
+/*
+ * Scoped table styling. The parent still owns the surrounding <mat-card>.
+ *
+ * The shimmering skeleton classes below are declared here (not in global
+ * styles.css) so DataTable is self-contained and can be lifted into any
+ * project without touching global CSS. Consumers who need skeletons in
+ * other places can either promote these rules to global or add a light
+ * wrapper component.
+ */
+
+table {
+  width: 100%;
+}
+
+/* Skeleton state — matches the visual footprint of a rendered row. */
+.skeleton-stack {
+  display: flex;
+  flex-direction: column;
+  padding: 8px 0;
+}
+
+.skeleton-row {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+}
+
+.skeleton-row:last-child {
+  border-bottom: none;
+}
+
+.skeleton-row .skeleton {
+  flex: 1 1 auto;
+}
+
+.skeleton-row .skeleton--sm {
+  flex: 0 0 40px;
+}
+
+/* Shimmer primitive — the animation + gradient used by every skeleton pill. */
+@keyframes dt-skeleton-shimmer {
+  0%   { background-position: -400px 0; }
+  100% { background-position: 400px 0; }
+}
+
+.skeleton {
+  display: inline-block;
+  height: 16px;
+  border-radius: 6px;
+  background: linear-gradient(
+    90deg,
+    var(--mat-sys-surface-container) 0%,
+    var(--mat-sys-surface-container-high) 50%,
+    var(--mat-sys-surface-container) 100%
+  );
+  background-size: 800px 100%;
+  animation: dt-skeleton-shimmer 1.4s infinite linear;
+}
+
+.skeleton--sm  { height: 12px; width: 40px; }
+.skeleton--md  { height: 16px; width: 160px; }

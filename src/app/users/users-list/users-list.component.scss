@@ -1,29 +1,39 @@
-.spacer {
-  flex: 1 1 auto;
+/*
+ * Page-level layout only — the actual table rendering (headers, cells,
+ * skeletons, empty state) lives in DataTableComponent.
+ */
+
+.page-card {
+  border-radius: 16px;
 }
 
-mat-card-header {
+.page-header {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding-bottom: 12px;
+  padding-bottom: 16px;
+}
+
+.page-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  mat-icon {
+    color: var(--mat-sys-primary);
+  }
+}
+
+.spacer {
+  flex: 1 1 auto;
 }
 
 .search-field {
   min-width: 260px;
 }
 
-table {
-  width: 100%;
-}
-
-.col-actions {
+/* Right-align the actions column so the ⋮ button sits at the row edge. */
+:host ::ng-deep .col-actions {
   width: 72px;
   text-align: right;
-}
-
-.no-rows td {
-  text-align: center;
-  padding: 24px;
-  opacity: 0.7;
 }

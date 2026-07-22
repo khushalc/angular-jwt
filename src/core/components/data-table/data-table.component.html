@@ -1,0 +1,96 @@
+<!--
+  Loading branch: fixed-height shimmering skeleton rows. Renders before the
+  first successful fetch AND on subsequent fetches after the user changes
+  page/sort/search (parent flips `loading` back to true and the previous
+  rows are wiped from state).
+-->
+@if (loading() && rows().length === 0) {
+  <div class="skeleton-stack">
+    @for (_ of skeletonRows(); track $index) {
+      <div class="skeleton-row">
+        @for (col of columns(); track col.key) {
+          <span
+            class="skeleton"
+            [class.skeleton--sm]="col.width === '72px'"
+            [class.skeleton--md]="!col.width || col.width === 'auto'"
+          ></span>
+        }
+      </div>
+    }
+  </div>
+}
+
+<!--
+  Empty branch: no rows AND not loading. Shows the projected empty-state.
+-->
+@else if (rows().length === 0) {
+  <app-empty-state
+    [icon]="emptyIcon()"
+    [title]="emptyTitle()"
+    [subtitle]="emptySubtitle()"
+  />
+}
+
+<!--
+  Data branch: mat-table with one matColumnDef per config entry. Sortable
+  and non-sortable columns take different header templates because
+  `mat-sort-header` can't be conditionally disabled via an attribute
+  binding (it's a directive; either the element has it or it doesn't).
+-->
+@else {
+  <table
+    mat-table
+    [dataSource]="rows()"
+    matSort
+    [matSortActive]="sortActive() ?? ''"
+    [matSortDirection]="sortDirection()"
+    (matSortChange)="onSort($event)"
+  >
+    @for (col of columns(); track col.key) {
+      <ng-container [matColumnDef]="col.key">
+        @if (isSortable(col)) {
+          <th
+            mat-header-cell
+            *matHeaderCellDef
+            [class]="col.headerClass"
+            [style]="widthStyle(col)"
+            [mat-sort-header]="sortField(col)"
+          >
+            {{ col.label }}
+          </th>
+        } @else {
+          <th
+            mat-header-cell
+            *matHeaderCellDef
+            [class]="col.headerClass"
+            [style]="widthStyle(col)"
+          >
+            {{ col.label }}
+          </th>
+        }
+        <td
+          mat-cell
+          *matCellDef="let row"
+          [class]="col.cellClass"
+          [style]="widthStyle(col)"
+        >
+          @if (col.custom && cellTplFor(col.key); as tpl) {
+            <ng-container
+              [ngTemplateOutlet]="tpl"
+              [ngTemplateOutletContext]="{
+                $implicit: row,
+                row: row,
+                column: col.key
+              }"
+            />
+          } @else {
+            {{ resolve(col, row) }}
+          }
+        </td>
+      </ng-container>
+    }
+
+    <tr mat-header-row *matHeaderRowDef="columnKeys()"></tr>
+    <tr mat-row *matRowDef="let row; columns: columnKeys()"></tr>
+  </table>
+}

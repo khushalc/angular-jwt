@@ -1,19 +1,37 @@
+/*
+ * Page-level layout only. Table rendering (skeletons, empty state, cells)
+ * comes from DataTableComponent. Only the inline <code> pill for the slug
+ * column stays here since it's specific to how *this* page projects the
+ * slug cell.
+ */
+
+.page-card {
+  border-radius: 16px;
+}
+
+.page-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 16px;
+}
+
+.page-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  mat-icon {
+    color: var(--mat-sys-primary);
+  }
+}
+
 .spacer {
   flex: 1 1 auto;
 }
 
-mat-card-header {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding-bottom: 12px;
-}
-
-table {
-  width: 100%;
-}
-
-code {
+/* Slug pill — styled inside the projected cell template. */
+:host ::ng-deep code {
   background: var(--mat-sys-surface-container-highest);
   padding: 2px 6px;
   border-radius: 4px;
