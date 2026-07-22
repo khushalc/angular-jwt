@@ -1,25 +1,75 @@
-<mat-toolbar color="primary">
-  <span class="brand" routerLink="/">angular-jwt</span>
-  <nav class="nav">
-    <a mat-button routerLink="/" [routerLinkActive]="'active'" [routerLinkActiveOptions]="{ exact: true }">
-      Home
+<mat-toolbar class="toolbar">
+  <a routerLink="/" class="brand" aria-label="Home">
+    <div class="brand-mark">
+      <mat-icon>bolt</mat-icon>
+    </div>
+    <span class="brand-text">angular-jwt</span>
+  </a>
+
+  <nav class="nav" aria-label="Primary">
+    <a
+      routerLink="/"
+      routerLinkActive="active"
+      [routerLinkActiveOptions]="{ exact: true }"
+      class="nav-link"
+    >
+      <mat-icon>home</mat-icon>
+      <span>Home</span>
     </a>
-    <a *hasPermission="'users.list'" mat-button routerLink="/users" [routerLinkActive]="'active'">
-      Users
+    <a
+      *hasPermission="'users.list'"
+      routerLink="/users"
+      routerLinkActive="active"
+      class="nav-link"
+    >
+      <mat-icon>groups</mat-icon>
+      <span>Users</span>
     </a>
-    <a *hasPermission="'roles.list'" mat-button routerLink="/roles" [routerLinkActive]="'active'">
-      Roles
+    <a
+      *hasPermission="'roles.list'"
+      routerLink="/roles"
+      routerLinkActive="active"
+      class="nav-link"
+    >
+      <mat-icon>shield_person</mat-icon>
+      <span>Roles</span>
     </a>
   </nav>
+
   <span class="spacer"></span>
+
   @if (auth.currentUser(); as user) {
-    <span class="user">{{ user.firstName }} {{ user.lastName }}</span>
+    <button
+      mat-button
+      class="user-chip"
+      [matMenuTriggerFor]="userMenu"
+      matTooltip="Account"
+    >
+      <span class="avatar" aria-hidden="true">{{ initials() }}</span>
+      <span class="chip-meta">
+        <span class="chip-name">{{ user.firstName }} {{ user.lastName }}</span>
+        <span class="chip-role">{{ primaryRole() }}</span>
+      </span>
+      <mat-icon class="chip-caret">arrow_drop_down</mat-icon>
+    </button>
   }
-  <button mat-button (click)="logout()">
-    <mat-icon>logout</mat-icon>
-    Logout
-  </button>
+
+  <mat-menu #userMenu="matMenu" xPosition="before">
+    @if (auth.currentUser(); as user) {
+      <div class="menu-header" tabindex="-1">
+        <div class="menu-avatar">{{ initials() }}</div>
+        <div class="menu-name">{{ user.firstName }} {{ user.lastName }}</div>
+        <div class="menu-email">{{ user.email }}</div>
+      </div>
+      <mat-divider />
+    }
+    <button mat-menu-item (click)="logout()">
+      <mat-icon>logout</mat-icon>
+      <span>Sign out</span>
+    </button>
+  </mat-menu>
 </mat-toolbar>
+
 <main class="shell-main">
   <router-outlet />
 </main>
