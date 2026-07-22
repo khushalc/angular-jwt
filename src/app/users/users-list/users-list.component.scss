@@ -1,4 +1,8 @@
-/* Page-level card polish — reused across list pages via the .page-card class. */
+/*
+ * Page-level layout only — the actual table rendering (headers, cells,
+ * skeletons, empty state) lives in DataTableComponent.
+ */
+
 .page-card {
   border-radius: 16px;
 }
@@ -28,40 +32,8 @@
   min-width: 260px;
 }
 
-table {
-  width: 100%;
-}
-
-.col-actions {
+/* Right-align the actions column so the ⋮ button sits at the row edge. */
+:host ::ng-deep .col-actions {
   width: 72px;
   text-align: right;
-}
-
-/* No-data cell that hosts either the skeleton stack or the EmptyState. */
-.no-rows-cell {
-  padding: 0 !important;
-  background: var(--mat-sys-surface);
-}
-
-.skeleton-stack {
-  display: flex;
-  flex-direction: column;
-  padding: 8px 0;
-}
-
-.skeleton-row {
-  display: grid;
-  grid-template-columns: 1.5fr 2fr 1fr 1.5fr 0.5fr;
-  gap: 16px;
-  align-items: center;
-  padding: 14px 16px;
-  border-bottom: 1px solid var(--mat-sys-outline-variant);
-}
-
-.skeleton-row:last-child {
-  border-bottom: none;
-}
-
-.skeleton-actions {
-  justify-self: end;
 }

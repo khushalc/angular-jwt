@@ -1,0 +1,32 @@
+/* Scoped table styling. The parent still owns the surrounding <mat-card>. */
+
+table {
+  width: 100%;
+}
+
+/* Skeleton state — matches the visual footprint of a rendered row. */
+.skeleton-stack {
+  display: flex;
+  flex-direction: column;
+  padding: 8px 0;
+}
+
+.skeleton-row {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+}
+
+.skeleton-row:last-child {
+  border-bottom: none;
+}
+
+.skeleton-row .skeleton {
+  flex: 1 1 auto;
+}
+
+.skeleton-row .skeleton--sm {
+  flex: 0 0 40px;
+}
