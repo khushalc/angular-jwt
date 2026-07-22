@@ -102,31 +102,49 @@
 
 /* User chip on the right --------------------------------------------------- */
 .user-chip {
-  display: inline-flex !important;
-  align-items: center;
-  gap: 10px;
   height: 40px !important;
   padding: 4px 12px !important;
   border-radius: 20px !important;
+
+  /*
+   * mat-button wraps its content in `.mdc-button__label` internally — that
+   * label is the actual flex container we need to control. Setting flex on
+   * `.user-chip` alone does nothing because our children (avatar / meta /
+   * caret) sit inside that inner label and stack vertically by default.
+   */
+  ::ng-deep .mdc-button__label,
+  ::ng-deep .mat-mdc-button-touch-target + .mdc-button__label {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 10px;
+    flex-direction: row;
+  }
 }
 
 .avatar {
+  /* Fixed circle — flex-shrink:0 so it never collapses next to the name text. */
+  flex: 0 0 28px;
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  display: grid;
-  place-items: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   background: var(--mat-sys-primary);
   color: var(--mat-sys-on-primary);
   font-size: 12px;
   font-weight: 600;
+  line-height: 1;
 }
 
 .chip-meta {
-  display: flex;
+  /* Vertical stack (name over role) — sits to the right of the avatar. */
+  display: inline-flex;
   flex-direction: column;
   align-items: flex-start;
+  justify-content: center;
   line-height: 1.2;
+  text-align: left;
 }
 
 .chip-name {
