@@ -111,14 +111,22 @@ export abstract class BaseAddEditComponent<
   }
 
   /**
-   * Public submit entry point. Template binds this to (ngSubmit).
-   * Orchestration only — no business logic here, all of it lives in the
-   * hook overrides.
+   * Wires the save observable into the hook chain (auto-unsubscribe +
+   * next/error/complete handlers). Extracted from submit() as a separate
+   * hook so subclasses can override the transport concern independently
+   * from the orchestration:
+   *
+   *   - swap HTTP verb by returning a different Observable in save() (most
+   *     common — no override of this method needed);
+   *   - add operators (retry, timeout, debounce a spinner) by wrapping
+   *     `this.save(dto)` here before .subscribe;
+   *   - batch multiple calls via forkJoin/concat/switchMap here;
+   *   - fully replace the subscribe wiring (e.g. use toPromise + await).
+   *
+   * Always leaves the saving lock managed by onSaveComplete — don't reset
+   * it manually in an override.
    */
-  submit(): void {
-    if (!this.canSubmit()) return;
-    this.saving.set(true);
-    const dto = this.prepareSaveData();
+  protected executeSave(dto: TDto): void {
     this.save(dto)
       .pipe(this.untilDestroyed())
       .subscribe({
@@ -129,5 +137,17 @@ export abstract class BaseAddEditComponent<
         },
         complete: () => this.onSaveComplete(),
       });
+  }
+
+  /**
+   * Public submit entry point. Template binds this to (ngSubmit).
+   * Orchestration only: gate → set saving flag → build DTO → execute.
+   * All the "what happens" lives in the hook overrides + executeSave.
+   */
+  submit(): void {
+    if (!this.canSubmit()) return;
+    this.saving.set(true);
+    const dto = this.prepareSaveData();
+    this.executeSave(dto);
   }
 }
